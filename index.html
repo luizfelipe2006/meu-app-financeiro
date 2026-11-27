@@ -1,54 +1,37 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>App Financeiro</title>
-
-<link rel="stylesheet" href="style.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-</head>
-
-<body>
-
-<!-- LOGIN -->
-<div id="loginBox" class="login">
-
-<h1>💰 App Financeiro</h1>
-
-<input id="email" type="email" placeholder="Email">
-<input id="senha" type="password" placeholder="Senha">
-
-<button onclick="login()">Entrar</button>
-<button class="sec" onclick="cadastrar()">Criar conta</button>
-
-<p id="erro"></p>
-
-</div>
-
-<!-- APP -->
-<div id="appBox" class="hidden">
-
-<header>
-<h3 id="userName"></h3>
-
-<div>
-<button onclick="toggleTema()">🌙</button>
-<button onclick="logout()">Sair</button>
-</div>
-</header>
-
-<div class="topBar">
-<input id="linkPlanilha" placeholder="Cole o link da planilha Google">
-<button onclick="salvarPlanilha()">Salvar</button>
-</div>
-
-<iframe id="framePlanilha"></iframe>
-
-</div>
-
-<script type="module" src="script.js"></script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhas Finanças</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:#ecf3fa;font:15px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px 14px}h1,h2,p{margin:0 0 12px}h1{font-size:27px}h2{font-size:19px}.muted,small{color:#9faec3}.panel,.metric,dialog{background:#172336;border:1px solid #324158;border-radius:15px;padding:18px;margin-bottom:14px}#login{max-width:430px;margin:12vh auto}form,.grid{display:grid;gap:12px}.grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.wide{grid-column:1/-1}label{display:grid;gap:6px;font-size:13px;color:#c4d2e6}input,select,textarea,button{font:inherit;color:#edf4fb;border-radius:8px;padding:11px;background:#101b2c;border:1px solid #41516a;min-width:0}button{cursor:pointer;font-weight:650;background:#188362;border-color:#188362}button.secondary{background:#2b3951;border-color:#41516a}button.danger{background:#743944;border-color:#743944}button:disabled{opacity:.5;cursor:wait}.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.between{justify-content:space-between}.metric{margin:0}.amount{font-size:23px;font-weight:750;overflow-wrap:anywhere}.green{color:#6ce5b5}.red{color:#ff9b9b}.notice{min-height:20px;color:#f7c778}.ok{color:#6ce5b5}.entry{border:1px solid #324158;border-radius:10px;padding:12px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.entry p{margin:4px 0;color:#b3c2d5;font-size:13px}.entry strong{overflow-wrap:anywhere}.actions{grid-column:1/-1}.actions button{font-size:12px;padding:7px 9px}progress{width:100%;accent-color:#30c18d}dialog{color:#edf4fb;width:min(560px,94vw);max-height:90vh;overflow:auto}dialog::backdrop{background:#000b}[hidden]{display:none!important}@media(max-width:500px){.panel{padding:13px}.amount{font-size:20px}}
+</style></head><body><main>
+<section class="panel" id="login"><h1>💰 Minhas Finanças</h1><p class="muted">Seu controle financeiro pessoal.</p><form id="loginForm"><label>Usuário<input id="username" value="Luiz" autocomplete="username" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button>Entrar</button><p id="loginMsg" class="notice" role="status"></p></form></section>
+<div id="app" hidden><header class="row between"><div><h1>💰 Minhas Finanças</h1><p class="muted">Olá, Luiz!</p></div><button id="logout" class="secondary">Sair</button></header>
+<section class="panel row between"><label>Mês de referência<input id="month" type="month"></label><span id="status" class="notice" role="status"></span><button id="reload" class="secondary">Atualizar</button></section>
+<div id="metrics" class="grid"></div><section class="panel" style="margin-top:14px"><div class="row between"><h2>Orçamento mensal</h2><span id="percent"></span></div><progress id="progress" max="100" value="0"></progress><small>Despesas em relação às receitas previstas</small></section>
+<section class="panel"><div class="row between"><h2>Minhas contas</h2><button id="add">+ Nova conta</button></div><div class="grid"><label>Buscar<input id="search" placeholder="Descrição ou categoria"></label><label>Filtrar<select id="filter"><option value="all">Todas</option><option value="income">Receitas</option><option value="fixed">Despesas fixas</option><option value="variable">Despesas variáveis</option><option value="paid">Pagas / recebidas</option><option value="pending">Pendentes</option><option value="late">Atrasadas</option></select></label></div><div class="row" style="margin:13px 0"><button id="repeat" class="secondary">Repetir fixas do mês anterior</button><button id="copy" class="secondary">Copiar resumo</button></div><div id="entries"></div></section></div>
+<dialog id="editor"><form id="entryForm"><div class="row between"><h2 id="editorTitle">Nova conta</h2><button type="button" class="secondary" id="cancel">Fechar</button></div><div class="grid"><label class="wide">Descrição<input id="description" required maxlength="150"></label><label>Tipo<select id="type"><option value="fixed">Despesa fixa</option><option value="variable">Despesa variável</option><option value="income">Receita</option></select></label><label>Categoria<input id="category" required maxlength="80"></label><label>Valor total (R$)<input id="value" type="number" required min="0.01" max="100000000" step="0.01"></label><label>Vencimento / recebimento<input id="due" type="date" required></label><label>Pagamento<select id="method"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Boleto</option><option>Dinheiro</option><option>Outro</option></select></label><label>Status<select id="paid"><option value="false">Pendente</option><option value="true">Pago / recebido</option></select></label><label id="parcelLabel">Parcelas<input id="parcel" type="number" min="1" max="60" value="1" required></label><label class="wide">Observações<textarea id="notes" maxlength="500" rows="2"></textarea></label></div><p id="editorMsg" class="notice" role="status"></p><button id="save">Salvar</button></form></dialog>
+</main><script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const db=createClient('https://ebravbiplzrwojoitwmt.supabase.co','sb_publishable_P-wipZNiKmKfYin9QwnIYA_0OWnZ5jV');
+const $=id=>document.getElementById(id), brl=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100),today=()=>new Date().toLocaleDateString('sv-SE'),current=()=>$('month').value;
+let user=null,months={},editing=null,busy=false,loaded=false;
+$('month').value=today().slice(0,7);
+const records=(m=current())=>months[m]?.entries||[], status=(msg,ok=false)=>{$('status').textContent=msg;$('status').className=ok?'notice ok':'notice'};
+function reset(){user=null;months={};loaded=false;$('app').hidden=true;$('login').hidden=false;$('password').value='';$('metrics').replaceChildren();$('entries').replaceChildren();$('editor').close()}
+async function load(){if(!user||busy)return;busy=true;loaded=false;$('add').disabled=true;status('Sincronizando…');try{let rows=[],offset=0;while(true){const {data,error}=await db.from('financas_luiz').select('id,data').eq('user_id',user.id).order('id').range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)break;offset+=500}months=Object.fromEntries(rows.map(r=>[r.id,r.data]));loaded=true;render();status('Sincronizado na nuvem',true)}catch(e){status('Falha ao carregar. Clique em Atualizar.')}finally{busy=false;$('add').disabled=!loaded}}
+async function enter(u){user=u;$('login').hidden=true;$('app').hidden=false;$('password').value='';await load()}
+$('loginForm').onsubmit=async e=>{e.preventDefault();if($('username').value.trim().toLowerCase()!=='luiz'){$('loginMsg').textContent='Usuário ou senha inválidos.';return}const b=e.currentTarget.querySelector('button');b.disabled=true;$('loginMsg').textContent='Entrando…';try{const {data,error}=await db.auth.signInWithPassword({email:'luiz@minhasfinancas.example',password:$('password').value});if(error)throw error;$('loginMsg').textContent='';await enter(data.user)}catch(e){$('loginMsg').textContent='Não foi possível entrar. Confira a senha e a configuração da conta.'}finally{b.disabled=false}};
+$('logout').onclick=async()=>{if(busy)return;const {error}=await db.auth.signOut();if(error){status('Falha ao sair.');return}reset()};
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')reset()});
+$('reload').onclick=load;$('month').onchange=()=>{if(!current())$('month').value=today().slice(0,7);render()};$('search').oninput=render;$('filter').onchange=render;
+function sums(){const a=records(),sum=f=>a.filter(f).reduce((s,r)=>s+r.cents,0),income=sum(r=>r.type==='income'),fixed=sum(r=>r.type==='fixed'),variable=sum(r=>r.type==='variable'),paid=sum(r=>r.type!=='income'&&r.paid),received=sum(r=>r.type==='income'&&r.paid);return{income,fixed,variable,paid,received,total:fixed+variable,pending:fixed+variable-paid,balance:income-fixed-variable,cash:received-paid}}
+const late=r=>!r.paid&&r.type!=='income'&&r.due<today();
+function render(){const s=sums();$('metrics').replaceChildren();for(const [name,val,cls] of [['Receitas previstas',s.income,'green'],['Despesas fixas',s.fixed,''],['Despesas variáveis',s.variable,''],['Despesas pagas',s.paid,''],['Despesas pendentes',s.pending,'red'],['Saldo previsto',s.balance,s.balance<0?'red':'green'],['Saldo realizado',s.cash,s.cash<0?'red':'green']]){const c=document.createElement('div');c.className='metric';const l=document.createElement('small');l.textContent=name;const v=document.createElement('div');v.className='amount '+cls;v.textContent=brl(val);c.append(l,v);$('metrics').append(c)}const pct=s.income?Math.round(s.total/s.income*100):0;$('progress').value=Math.min(100,pct);$('percent').textContent=s.income?pct+'%':'Sem receitas';const q=$('search').value.toLowerCase(),f=$('filter').value;const list=records().filter(r=>(r.description+' '+r.category).toLowerCase().includes(q)&&(f==='all'||f===r.type||f==='paid'&&r.paid||f==='pending'&&!r.paid||f==='late'&&late(r))).sort((a,b)=>a.due.localeCompare(b.due));$('entries').replaceChildren();if(!list.length){$('entries').textContent='Nenhuma conta encontrada.';return}for(const r of list){const el=document.createElement('article');el.className='entry';const d=document.createElement('div');const t=document.createElement('strong');t.textContent=r.description;const p=document.createElement('p');p.textContent=r.category+' • '+r.due.split('-').reverse().join('/')+' • '+r.method+' • '+(r.paid?'Pago/recebido':late(r)?'Atrasado':'Pendente');d.append(t,p);if(r.notes){const n=document.createElement('p');n.textContent=r.notes;d.append(n)}const v=document.createElement('strong');v.className=r.type==='income'?'green':'red';v.textContent=brl(r.cents);const a=document.createElement('div');a.className='row actions';for(const [label,fn,cls] of [[r.paid?'Marcar pendente':'Marcar pago',()=>mutate(r.id,{paid:!r.paid}),'secondary'],['Editar',()=>openEditor(r),'secondary'],['Excluir',()=>{if(confirm('Excluir esta conta?'))mutate(r.id,null)},'danger']]){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;a.append(b)}el.append(d,v,a);$('entries').append(el)}}
+async function saveMonths(changes){if(busy||!loaded||!user)throw Error('Atualize os dados antes de salvar.');busy=true;status('Salvando…');try{const rows=Object.entries(changes).map(([id,entries])=>({id,user_id:user.id,data:{...(months[id]||{}),entries},updated_at:new Date().toISOString()}));const {error}=await db.from('financas_luiz').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;for(const r of rows)months[r.id]=r.data;render();status('Salvo na nuvem',true)}catch(e){status('Falha ao salvar. Atualize e tente novamente.');throw e}finally{busy=false}}
+function mutate(id,patch){if(busy||!loaded)return;const m=current();saveMonths({[m]:patch?records(m).map(r=>r.id===id?{...r,...patch}:r):records(m).filter(r=>r.id!==id)}).catch(()=>{})}
+function openEditor(r){if(busy||!loaded)return;editing=r?{id:r.id,month:current()}:null;$('entryForm').reset();$('editorTitle').textContent=r?'Editar conta':'Nova conta';$('editorMsg').textContent='';$('parcelLabel').hidden=!!r;$('parcel').value=1;$('due').value=current()+'-01';if(r){$('description').value=r.description;$('type').value=r.type;$('category').value=r.category;$('value').value=r.cents/100;$('due').value=r.due;$('method').value=r.method;$('paid').value=String(r.paid);$('notes').value=r.notes||''}$('editor').showModal()}
+$('add').onclick=()=>openEditor(null);$('cancel').onclick=()=>$('editor').close();$('type').onchange=()=>{$('parcelLabel').hidden=!!editing||$('type').value==='income';if($('type').value==='income')$('parcel').value=1};
+function nextDate(date,n){const [y,m,d]=date.split('-').map(Number),s=new Date(Date.UTC(y,m-1+n,1)),yr=s.getUTCFullYear(),mo=s.getUTCMonth()+1,day=Math.min(d,new Date(Date.UTC(yr,mo,0)).getUTCDate());return String(yr).padStart(4,'0')+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0')}
+$('entryForm').onsubmit=async e=>{e.preventDefault();if(busy||!loaded)return;$('save').disabled=true;$('editorMsg').textContent='';try{const base={description:$('description').value.trim(),category:$('category').value.trim(),type:$('type').value,cents:Math.round(Number($('value').value)*100),due:$('due').value,method:$('method').value,paid:$('paid').value==='true',notes:$('notes').value.trim()};if(!base.description||!base.category||base.cents<1)throw Error('Preencha os campos.');const changes={},get=m=>changes[m]??=[...records(m)];if(editing){const original=records(editing.month).find(r=>r.id===editing.id);if(!original)throw Error('Conta não encontrada.');changes[editing.month]=get(editing.month).filter(r=>r.id!==editing.id);get(base.due.slice(0,7)).push({...original,...base,id:editing.id})}else{const n=base.type==='income'?1:Number($('parcel').value);if(!Number.isInteger(n)||n<1||n>60||base.cents<n)throw Error('Número de parcelas ou valor inválido.');for(let i=0;i<n;i++){const due=nextDate(base.due,i);get(due.slice(0,7)).push({...base,id:crypto.randomUUID(),description:base.description+(n>1?' ('+(i+1)+'/'+n+')':''),cents:Math.floor(base.cents/n)+(i<base.cents%n?1:0),due,paid:i===0&&base.paid,installment:n>1})}}await saveMonths(changes);$('editor').close()}catch(e){$('editorMsg').textContent=e.message||'Não foi possível salvar.'}finally{$('save').disabled=false}};
+$('repeat').onclick=async()=>{if(busy||!loaded)return;const m=current(),prev=nextDate(m+'-01',-1).slice(0,7),existing=records(m),a=records(prev).filter(r=>r.type==='fixed'&&!r.installment&&!existing.some(x=>x.type===r.type&&x.description===r.description&&x.category===r.category)).map(r=>({...r,id:crypto.randomUUID(),due:nextDate(r.due,1),paid:false}));if(!a.length){status('Nenhuma conta fixa nova para repetir.');return}if(confirm('Repetir '+a.length+' conta(s)?'))await saveMonths({[m]:[...existing,...a]}).catch(()=>{})};
+$('copy').onclick=async()=>{const s=sums();try{await navigator.clipboard.writeText('Minhas Finanças • '+current()+'\nReceitas: '+brl(s.income)+'\nDespesas: '+brl(s.total)+'\nPagas: '+brl(s.paid)+'\nPendentes: '+brl(s.pending)+'\nSaldo: '+brl(s.balance));status('Resumo copiado!',true)}catch{status('Não foi possível copiar.')}};
+try{const {data}=await db.auth.getUser();if(data?.user)await enter(data.user)}catch(e){$('loginMsg').textContent='Falha ao conectar.'}
+</script></body></html>
